@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRIGHT STARS SCHOOL | Marks Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="supabase.js"></script>
+<style>
+:root{--navy:#123b68;--blue:#1769aa;--green:#16845b;--pale:#eef5fb;--ink:#172638;--muted:#64748b;--line:#c9d8e7;--white:#fff;--gold:#e8b84b}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f7fb;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700}.primary{background:var(--blue);color:white}.green{background:var(--green);color:white}.light{background:#e8f1f8;color:var(--navy);border:1px solid var(--line)}.danger{background:#b83232;color:white}.muted{color:var(--muted)}.hidden{display:none!important}
+header{height:68px;background:white;border-bottom:3px solid var(--blue);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy)}.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--green));display:grid;place-items:center;color:white;font-weight:900}.head-right{display:flex;align-items:center;gap:12px}
+.layout{display:flex;min-height:calc(100vh - 68px)}aside{width:248px;background:#102f50;color:white;padding:20px 13px;flex-shrink:0}aside .navlabel{font-size:11px;color:#a9c1d7;text-transform:uppercase;letter-spacing:1px;padding:15px 12px 7px}aside button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;color:#e6f0f8;margin:2px 0;padding:11px 12px;font-weight:600;border-radius:8px}aside button.active,aside button:hover{background:#1d527e;color:white}main{padding:25px;width:calc(100% - 248px);max-width:1600px;margin:auto}.page{display:none}.page.active{display:block}.page-title{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.page-title h1{margin:0;font-size:25px;color:var(--navy)}.page-title p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 4px 15px #173b5a0a}.stat{font-size:27px;font-weight:800;color:var(--navy);margin-top:8px}.statlabel{font-size:12px;color:var(--muted);font-weight:600}.panel{margin-bottom:17px}.panel h3{margin:0 0 14px;color:var(--navy);font-size:16px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field label{font-size:12px;font-weight:700;color:#42566c}.field input,.field select,.field textarea,input,select{border:1px solid #c6d4e1;border-radius:8px;padding:10px;background:white;min-width:0}.field textarea{min-height:75px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;min-width:650px}th{background:#e8f2f8;color:var(--navy);font-size:12px;text-align:left}th,td{padding:11px;border:1px solid #c8d8e6;font-size:12px}td{background:white}.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.filters select{min-width:145px}.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700;background:#e5f4ec;color:#126b48}.pill.pending{background:#fff4d8;color:#916400}.pill.ended{background:#e8edf2;color:#586779}.notice{padding:12px;border-radius:9px;background:#fff7df;border:1px solid #f0d78b;color:#765700;font-size:12px;margin-bottom:15px}.login{max-width:430px;margin:8vh auto;background:white;border:1px solid var(--line);padding:28px;border-radius:16px;box-shadow:0 15px 40px #123b6814}.login h1{color:var(--navy)}.small{font-size:11px;color:var(--muted)}.topfilters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.topfilters select{min-width:140px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}aside{width:205px}main{width:calc(100% - 205px);padding:17px}}
+@media(max-width:650px){header{padding:0 12px}.layout{display:block}aside{width:100%;display:flex;overflow-x:auto;padding:8px;position:sticky;top:68px;z-index:4}aside .navlabel{display:none}aside button{white-space:nowrap;width:auto;flex-shrink:0}main{width:100%;padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.grid2,.formgrid{grid-template-columns:1fr}.page-title{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <div class="brand"><div class="logo">BS</div><div>BRIGHT STARS SCHOOL<div class="small">Teacher workspace</div></div></div>
+  <h1>Opening teacher dashboard…</h1>
+  <p class="muted">No email or password required. A temporary anonymous session opens the shared workspace.</p>
+  <p id="loginMessage" class="small">Connecting to school workspace…</p>
+</div>
+<div id="appView" class="hidden">
+<header><div class="brand"><div class="logo">BS</div><div>BRIGHT STARS SCHOOL<div class="small">Teacher workspace</div></div></div><div class="head-right"><span id="userLabel" class="small">Teacher workspace</span><button class="light" onclick="signOut()">Exit</button></div></header>
+<div class="layout">
+<aside>
+<div class="navlabel">Workspace</div>
+<button class="active" data-page="home" onclick="showPage('home',this)">▦ Overview</button>
+<button data-page="profile" onclick="showPage('profile',this)">◉ My profile</button>
+<button data-page="school" onclick="showPage('school',this)">⌂ School profile</button>
+<button data-page="students" onclick="showPage('students',this)">♙ Students</button>
+<button data-page="classes" onclick="showPage('classes',this)">▤ Classes</button>
+<button data-page="subjects" onclick="showPage('subjects',this)">▧ Subjects</button>
+<button data-page="terms" onclick="showPage('terms',this)">◷ Academic years & terms</button>
+<div class="navlabel">Assessment</div>
+<button data-page="marks" onclick="showPage('marks',this)">✎ Enter marks</button>
+<button data-page="submissions" onclick="showPage('submissions',this)">☷ Submissions & reports</button>
+<button data-page="conduct" onclick="showPage('conduct',this)">☆ Conduct marks</button>
+<button data-page="performance" onclick="showPage('performance',this)">↗ Performance lists</button>
+</aside>
+<main>
+<section id="home" class="page active">
+ <div class="page-title"><div><h1>Dashboard overview</h1><p>Manage classes, learners, assessments and reports.</p></div><span class="pill">Teacher portal</span></div>
+ <div class="cards">
+  <div class="card"><div class="statlabel">Students</div><div class="stat" id="statStudents">—</div></div>
+  <div class="card"><div class="statlabel">Classes</div><div class="stat" id="statClasses">—</div></div>
+  <div class="card"><div class="statlabel">Subjects</div><div class="stat" id="statSubjects">—</div></div>
+  <div class="card"><div class="statlabel">Mark submissions</div><div class="stat" id="statBatches">—</div></div>
+ </div>
+ <div class="panel"><h3>Getting started</h3><p class="muted">Create classes, add subjects and learners, set the active academic year and term, then submit assessment marks. Reports are generated from saved submissions.</p><div class="actions"><button class="primary" onclick="showPage('students')">Add students</button><button class="light" onclick="showPage('marks')">Enter marks</button><button class="light" onclick="showPage('submissions')">View submissions</button></div></div>
+</section>
+<section id="profile" class="page">
+ <div class="page-title"><div><h1>My profile</h1><p>Update your account details and teacher signature.</p></div></div>
+ <div class="panel"><div class="formgrid">
+  <div class="field"><label>Full name</label><input id="profileName"></div>
+  <div class="field"><label>Email address</label><input id="profileEmail" type="email"></div>
+  <div class="field"><label>Teacher signature (typed name)</label><input id="profileSignature" placeholder="Name used on reports"></div>
+  <div class="field"><label>New password (optional)</label><input id="profilePassword" type="password" placeholder="Leave blank to keep current password"></div>
+ </div><div class="actions"><button class="primary" onclick="saveProfile()">Save profile</button></div></div>
+</section>
+<section id="school" class="page">
+ <div class="page-title"><div><h1>School profile</h1><p>These details appear at the top of PDF reports.</p></div></div>
+ <div class="panel"><div class="formgrid">
+  <div class="field"><label>School name</label><input id="schoolName" value="BRIGHT STARS SCHOOL"></div>
+  <div class="field"><label>School address</label><input id="schoolAddress" placeholder="District, Province, Country"></div>
+  <div class="field"><label>School phone</label><input id="schoolPhone"></div>
+  <div class="field"><label>School logo image URL</label><input id="schoolLogo" placeholder="https://..."></div>
+ </div><div class="actions"><button class="primary" onclick="saveSchool()">Save school profile</button></div></div>
+</section>
+<section id="students" class="page">
+ <div class="page-title"><div><h1>Students</h1><p>Register learners directly or import an Excel workbook.</p></div><button class="light" onclick="downloadStudentsPdf()">Download students PDF</button></div>
+ <div class="panel"><h3>Register a student</h3><div class="formgrid">
+  <div class="field"><label>Student full name</label><input id="studentName"></div>
+  <div class="field"><label>Class</label><select id="studentClass"></select></div>
+ </div><button class="primary" onclick="addStudent()">Register student</button></div>
+ <div class="panel"><h3>Import students from Excel</h3><p class="small">Excel columns required: name, class. The class must already exist.</p><input id="studentsFile" type="file" accept=".xlsx,.xls,.csv"><button class="green" onclick="importStudents()">Upload student sheet</button></div>
+ <div class="panel"><h3>Registered students</h3><div class="topfilters"><select id="studentFilter" onchange="renderStudents()"><option value="">All classes</option></select></div><div class="tablewrap"><table><thead><tr><th>Student name</th><th>Class</th><th>Action</th></tr></thead><tbody id="studentsTable"></tbody></table></div></div>
+</section>
+<section id="classes" class="page">
+ <div class="page-title"><div><h1>Classes</h1><p>Create and manage the school's classes.</p></div></div>
+ <div class="panel"><h3>Create class</h3><div class="formgrid"><div class="field"><label>Class name</label><input id="className" placeholder="e.g. Senior 1 A"></div><div class="field"><label>Class teacher</label><input id="classTeacher" placeholder="Teacher name"></div></div><button class="primary" onclick="addClass()">Create class</button></div>
+ <div class="panel"><h3>Classes list</h3><div class="tablewrap"><table><thead><tr><th>Class</th><th>Class teacher</th><th>Students</th><th>Action</th></tr></thead><tbody id="classesTable"></tbody></table></div></div>
+</section>
+<section id="subjects" class="page">
+ <div class="page-title"><div><h1>Subjects</h1><p>Add subjects taught at the school.</p></div></div>
+ <div class="panel"><h3>Add subject</h3><div class="formgrid"><div class="field"><label>Subject name</label><input id="subjectName" placeholder="e.g. Mathematics"></div><div class="field"><label>Subject code (optional)</label><input id="subjectCode" placeholder="MATH"></div></div><button class="primary" onclick="addSubject()">Add subject</button></div>
+ <div class="panel"><h3>Subjects list</h3><div class="tablewrap"><table><thead><tr><th>Subject</th><th>Code</th><th>Action</th></tr></thead><tbody id="subjectsTable"></tbody></table></div></div>
+</section>
+<section id="terms" class="page">
+ <div class="page-title"><div><h1>Academic years & terms</h1><p>Create academic years and terms, and set their status.</p></div></div>
+ <div class="panel"><h3>Create academic year</h3><div class="formgrid"><div class="field"><label>Academic year</label><input id="yearName" placeholder="2026"></div><div class="field"><label>Status</label><select id="yearStatus"><option>pending</option><option>active</option><option>ended</option></select></div></div><button class="primary" onclick="addYear()">Create year</button></div>
+ <div class="panel"><h3>Create term</h3><div class="formgrid"><div class="field"><label>Academic year</label><select id="termYear"></select></div><div class="field"><label>Term</label><select id="termName"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div><div class="field"><label>Status</label><select id="termStatus"><option>pending</option><option>active</option><option>ended</option></select></div></div><button class="primary" onclick="addTerm()">Create term</button></div>
+ <div class="panel"><h3>Academic years</h3><div class="tablewrap"><table><thead><tr><th>Year</th><th>Status</th><th>Action</th></tr></thead><tbody id="yearsTable"></tbody></table></div></div>
+ <div class="panel"><h3>Terms</h3><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Status</th><th>Action</th></tr></thead><tbody id="termsTable"></tbody></table></div></div>
+</section>
+<section id="marks" class="page">
+ <div class="page-title"><div><h1>Enter marks</h1><p>Create an assessment batch and enter marks or import from Excel.</p></div></div>
+ <div class="panel"><h3>Assessment details</h3><div class="formgrid">
+  <div class="field"><label>Academic year</label><select id="markYear"></select></div>
+  <div class="field"><label>Term</label><select id="markTerm"></select></div>
+  <div class="field"><label>Class</label><select id="markClass" onchange="loadMarkStudents()"></select></div>
+  <div class="field"><label>Subject</label><select id="markSubject"></select></div>
+  <div class="field"><label>Marks type</label><select id="markType"><option>Quiz 1</option><option>Quiz 2</option><option>Quiz 3</option><option>Quiz 4</option><option>Quiz 5</option><option>CAT</option><option>Midterm marks</option><option>Exam</option></select></div>
+  <div class="field"><label>Maximum marks</label><input id="markMaximum" type="number" min="1" value="100"></div>
+ </div></div>
+ <div class="panel"><h3>Enter marks directly</h3><div class="tablewrap"><table><thead><tr><th>Student</th><th>Marks obtained</th><th>Maximum</th></tr></thead><tbody id="markEntryTable"></tbody></table></div><div class="actions"><button class="primary" onclick="submitMarks()">Submit marks batch</button></div></div>
+ <div class="panel"><h3>Import marks from Excel</h3><p class="small">Columns required: name, class, marks obtained, maximum. Student name and class must match registered students. The selected assessment details above apply to the whole upload.</p><input id="marksFile" type="file" accept=".xlsx,.xls,.csv"><button class="green" onclick="importMarks()">Upload marks sheet</button></div>
+</section>
+<section id="submissions" class="page">
+ <div class="page-title"><div><h1>Submissions & reports</h1><p>Review uploaded assessment batches, approve them and generate PDF reports.</p></div></div>
+ <div class="panel"><h3>Filter submissions</h3><div class="filters"><select id="subClassFilter" onchange="renderBatches()"><option value="">All classes</option></select><select id="subYearFilter" onchange="renderBatches()"><option value="">All years</option></select><select id="subTermFilter" onchange="renderBatches()"><option value="">All terms</option></select></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Class</th><th>Subject</th><th>Year / Term</th><th>Type</th><th>Rows</th><th>Status</th><th>Actions</th></tr></thead><tbody id="batchesTable"></tbody></table></div></div>
+ <div class="panel"><h3>Generate student report PDF</h3><div class="formgrid">
+  <div class="field"><label>Student</label><select id="reportStudent"></select></div>
+  <div class="field"><label>Academic year</label><select id="reportYear"></select></div>
+  <div class="field"><label>Report type</label><select id="reportType"><option>Midterm report</option><option>End of term report</option></select></div>
+  <div class="field"><label>Term to report</label><select id="reportTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+  <div class="field"><label>Jury decision</label><input id="juryDecision" placeholder="e.g. Promoted to the next class"></div>
+ </div><button class="primary" onclick="generateStudentReport()">Generate PDF report</button><p class="small">Term 2 reports include Terms 1–2; Term 3 reports include Terms 1–3. The report separates midterm and end-of-term assessments.</p></div>
+</section>
+<section id="conduct" class="page">
+ <div class="page-title"><div><h1>Conduct marks</h1><p>Conduct is displayed separately and is never added to lesson totals.</p></div></div>
+ <div class="panel"><div class="formgrid"><div class="field"><label>Student</label><select id="conductStudent"></select></div><div class="field"><label>Academic year</label><select id="conductYear"></select></div><div class="field"><label>Term</label><select id="conductTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div><div class="field"><label>Conduct marks</label><input id="conductMarks" type="number" min="0" max="100"></div><div class="field"><label>Comment</label><input id="conductComment"></div></div><button class="primary" onclick="saveConduct()">Save conduct marks</button></div>
+</section>
+<section id="performance" class="page">
+ <div class="page-title"><div><h1>Performance lists</h1><p>Download class rankings and subject performance as designed PDF files.</p></div></div>
+ <div class="panel"><div class="formgrid"><div class="field"><label>Class</label><select id="performanceClass"></select></div><div class="field"><label>Academic year</label><select id="performanceYear"></select></div><div class="field"><label>Term</label><select id="performanceTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div></div><div class="actions"><button class="primary" onclick="downloadClassPerformance()">Download class performance PDF</button><button class="green" onclick="downloadSubjectPerformance()">Download subject performance PDF</button></div></div>
+</section>
+</main></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let cache={classes:[],students:[],subjects:[],years:[],terms:[],batches:[],profile:null,school:null};
+function msg(s){alert(s)}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('aside button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function opt(items,labelFn){return items.map(x=>`<option value="${esc(x.id)}">${esc(labelFn(x))}</option>`).join('')}
+async function signIn(){return boot()}
+
+async function signOut(){await sb.auth.signOut();location.reload()}
+async function boot(){
+  let {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    const {data,error}=await sb.auth.signInAnonymously();
+    if(error){$('loginMessage').textContent='Could not open workspace: '+error.message+'. Enable Anonymous Sign-Ins in Supabase Authentication settings.';return}
+    session=data.session;
+  }
+  const user=session.user;
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('userLabel').textContent='Teacher workspace';await loadAll();
+}
+async function rows(table,order='created_at'){const {data,error}=await sb.from(table).select('*').order(order,{ascending:false});if(error)throw error;return data||[]}
+async function loadAll(){try{
+cache.classes=await rows('classes','name');cache.students=await rows('students','name');cache.subjects=await rows('subjects','name');cache.years=await rows('academic_years','name');cache.terms=await rows('terms','name');cache.batches=await rows('mark_batches');cache.profile=(await sb.from('teacher_profiles').select('*').maybeSingle()).data;cache.school=(await sb.from('school_profile').select('*').limit(1).maybeSingle()).data;
+renderAll();$('statStudents').textContent=cache.students.length;$('statClasses').textContent=cache.classes.length;$('statSubjects').textContent=cache.subjects.length;$('statBatches').textContent=cache.batches.length;
+if(cache.profile){$('profileName').value=cache.profile.full_name||'';$('profileEmail').value=cache.profile.email||'';$('profileSignature').value=cache.profile.signature||''}
+if(cache.school){$('schoolName').value=cache.school.name||'BRIGHT STARS SCHOOL';$('schoolAddress').value=cache.school.address||'';$('schoolPhone').value=cache.school.phone||'';$('schoolLogo').value=cache.school.logo_url||''}
+}catch(e){console.error(e);msg('Could not load data: '+e.message+'. Check that the database setup SQL has been run and RLS policies are configured.')}}
+function fill(id,items,fn,first='Select...'){const el=$(id);if(!el)return;const old=el.value;el.innerHTML=`<option value="">${first}</option>`+opt(items,fn);if(old&&[...el.options].some(o=>o.value===old))el.value=old}
+function renderAll(){fill('studentClass',cache.classes,x=>x.name);fill('studentFilter',cache.classes,x=>x.name,'All classes');fill('markClass',cache.classes,x=>x.name);fill('performanceClass',cache.classes,x=>x.name);fill('subClassFilter',cache.classes,x=>x.name,'All classes');fill('markSubject',cache.subjects,x=>x.name);fill('termYear',cache.years,x=>x.name);['markYear','subYearFilter','reportYear','conductYear','performanceYear'].forEach(id=>fill(id,cache.years,x=>x.name,id==='subYearFilter'?'All years':'Select year'));fill('subTermFilter',cache.terms,x=>x.name,'All terms');fill('markTerm',cache.terms,x=>x.name);fill('reportStudent',cache.students,x=>x.name+' — '+(cache.classes.find(c=>c.id===x.class_id)?.name||''));fill('conductStudent',cache.students,x=>x.name);renderStudents();renderClasses();renderSubjects();renderYearsTerms();renderBatches();loadMarkStudents()}
+function renderStudents(){const cls=$('studentFilter')?.value;const arr=cache.students.filter(s=>!cls||s.class_id===cls);$('studentsTable').innerHTML=arr.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(cache.classes.find(c=>c.id===s.class_id)?.name||'')}</td><td><button class="danger" onclick="deleteRow('students','${s.id}')">Delete</button></td></tr>`).join('')}
+function renderClasses(){$('classesTable').innerHTML=cache.classes.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.class_teacher||'')}</td><td>${cache.students.filter(s=>s.class_id===c.id).length}</td><td><button class="danger" onclick="deleteRow('classes','${c.id}')">Delete</button></td></tr>`).join('')}
+function renderSubjects(){$('subjectsTable').innerHTML=cache.subjects.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.code||'')}</td><td><button class="danger" onclick="deleteRow('subjects','${s.id}')">Delete</button></td></tr>`).join('')}
+function statusPill(s){return `<span class="pill ${s==='pending'?'pending':s==='ended'?'ended':''}">${esc(s)}</span>`}
+function renderYearsTerms(){$('yearsTable').innerHTML=cache.years.map(y=>`<tr><td>${esc(y.name)}</td><td>${statusPill(y.status)}</td><td><select onchange="setStatus('academic_years','${y.id}',this.value)"><option value="">Change status</option><option>active</option><option>pending</option><option>ended</option></select> <button class="danger" onclick="deleteRow('academic_years','${y.id}')">Delete</button></td></tr>`).join('');$('termsTable').innerHTML=cache.terms.map(t=>`<tr><td>${esc(cache.years.find(y=>y.id===t.academic_year_id)?.name||'')}</td><td>${esc(t.name)}</td><td>${statusPill(t.status)}</td><td><select onchange="setStatus('terms','${t.id}',this.value)"><option value="">Change status</option><option>active</option><option>pending</option><option>ended</option></select> <button class="danger" onclick="deleteRow('terms','${t.id}')">Delete</button></td></tr>`).join('')}
+async function addClass(){const name=$('className').value.trim();if(!name)return msg('Enter class name');await insert('classes',{name,class_teacher:$('classTeacher').value.trim()});$('className').value='';$('classTeacher').value='';await loadAll()}
+async function addSubject(){const name=$('subjectName').value.trim();if(!name)return msg('Enter subject name');await insert('subjects',{name,code:$('subjectCode').value.trim()});$('subjectName').value='';$('subjectCode').value='';await loadAll()}
+async function addYear(){const name=$('yearName').value.trim();if(!name)return msg('Enter academic year');await insert('academic_years',{name,status:$('yearStatus').value});$('yearName').value='';await loadAll()}
+async function addTerm(){if(!$('termYear').value)return msg('Select academic year');await insert('terms',{academic_year_id:$('termYear').value,name:$('termName').value,status:$('termStatus').value});await loadAll()}
+async function addStudent(){const name=$('studentName').value.trim(),class_id=$('studentClass').value;if(!name||!class_id)return msg('Enter student name and select class');await insert('students',{name,class_id});$('studentName').value='';await loadAll()}
+async function insert(table,obj){const {error}=await sb.from(table).insert(obj);if(error)throwAlert(error);else msg('Saved successfully')}
+function throwAlert(e){console.error(e);msg(e.message)}
+async function deleteRow(table,id){if(!confirm('Delete this record?'))return;const {error}=await sb.from(table).delete().eq('id',id);if(error)return throwAlert(error);await loadAll()}
+async function setStatus(table,id,status){if(!status)return;const {error}=await sb.from(table).update({status}).eq('id',id);if(error)throwAlert(error);else await loadAll()}
+async function saveProfile(){const {data:{user}}=await sb.auth.getUser();const payload={id:user.id,full_name:$('profileName').value.trim(),email:$('profileEmail').value.trim(),signature:$('profileSignature').value.trim()};const {error}=await sb.from('teacher_profiles').upsert(payload);if(error)return throwAlert(error);if($('profilePassword').value){const {error:e}=await sb.auth.updateUser({password:$('profilePassword').value});if(e)return throwAlert(e);$('profilePassword').value=''}if(payload.email&&payload.email!==user.email){const {error:e}=await sb.auth.updateUser({email:payload.email});if(e)return throwAlert(e);msg('Profile saved. Check your new email for confirmation if requested.')}else msg('Profile saved')}
+async function saveSchool(){const p={name:$('schoolName').value.trim(),address:$('schoolAddress').value.trim(),phone:$('schoolPhone').value.trim(),logo_url:$('schoolLogo').value.trim()};const existing=cache.school?.id;const q=existing?sb.from('school_profile').update(p).eq('id',existing):sb.from('school_profile').insert(p);const {error}=await q;if(error)return throwAlert(error);await loadAll();msg('School profile saved')}
+async function loadMarkStudents(){const c=$('markClass')?.value;const arr=cache.students.filter(s=>!c||s.class_id===c);$('markEntryTable').innerHTML=arr.map(s=>`<tr data-student="${s.id}"><td>${esc(s.name)}</td><td><input class="obtained" type="number" min="0" step="0.01" placeholder="0"></td><td><input class="maximum" type="number" min="1" step="0.01" value="${esc($('markMaximum').value||100)}"></td></tr>`).join('')}
+$('markMaximum').addEventListener('change',loadMarkStudents);
+async function submitMarks(){const class_id=$('markClass').value,year_id=$('markYear').value,term_id=$('markTerm').value,subject_id=$('markSubject').value;if(!class_id||!year_id||!term_id||!subject_id)return msg('Select year, term, class and subject');const trs=[...$('markEntryTable').querySelectorAll('tr')];const entries=trs.map(tr=>({student_id:tr.dataset.student,obtained:Number(tr.querySelector('.obtained').value),maximum:Number(tr.querySelector('.maximum').value)})).filter(x=>Number.isFinite(x.obtained)&&x.maximum>0);if(!entries.length)return msg('Enter at least one valid mark');if(entries.some(x=>x.obtained<0||x.obtained>x.maximum))return msg('Marks obtained must be between zero and maximum');await saveBatch({class_id,year_id,term_id,subject_id,marks_type:$('markType').value,entries})}
+async function saveBatch(meta){const {data:{user}}=await sb.auth.getUser();const {data:batch,error}=await sb.from('mark_batches').insert({class_id:meta.class_id,academic_year_id:meta.year_id,term_id:meta.term_id,subject_id:meta.subject_id,marks_type:meta.marks_type,submitted_by:user.id,status:'pending'}).select().single();if(error)return throwAlert(error);const records=meta.entries.map(x=>({batch_id:batch.id,student_id:x.student_id,marks_obtained:x.obtained,maximum_marks:x.maximum}));const {error:e}=await sb.from('marks').insert(records);if(e){await sb.from('mark_batches').delete().eq('id',batch.id);return throwAlert(e)}msg('Marks submitted for review');await loadAll()}
+function readSheet(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'});resolve(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}))}catch(x){reject(x)}};r.onerror=reject;r.readAsArrayBuffer(file)})}
+function norm(o){const out={};Object.keys(o).forEach(k=>out[String(k).toLowerCase().trim().replace(/[_\s]+/g,' ')]=o[k]);return out}
+async function importStudents(){const f=$('studentsFile').files[0];if(!f)return msg('Choose an Excel file');const data=await readSheet(f);let n=0;for(const raw of data){const r=norm(raw),name=String(r.name||r['student name']||'').trim(),cn=String(r.class||r['class name']||'').trim(),c=cache.classes.find(x=>x.name.toLowerCase()===cn.toLowerCase());if(name&&c){const {error}=await sb.from('students').insert({name,class_id:c.id});if(!error)n++}}msg(`Imported ${n} student(s). Rows with unknown classes or missing names were skipped.`);await loadAll()}
+async function importMarks(){const f=$('marksFile').files[0];if(!f)return msg('Choose an Excel file');const data=await readSheet(f);const entries=[];for(const raw of data){const r=norm(raw),name=String(r.name||r['student name']||'').trim(),cn=String(r.class||r['class name']||'').trim(),student=cache.students.find(s=>s.name.toLowerCase()===name.toLowerCase()&&cache.classes.find(c=>c.id===s.class_id)?.name.toLowerCase()===cn.toLowerCase()),obt=Number(r['marks obtained']??r.marks??r.obtained),max=Number(r.maximum??r['maximum marks']??$('markMaximum').value);if(student&&Number.isFinite(obt)&&max>0)entries.push({student_id:student.id,obtained:obt,maximum:max})}if(!entries.length)return msg('No valid rows found. Check the required Excel columns and student/class names.');if(entries.some(x=>x.obtained<0||x.obtained>x.maximum))return msg('One or more marks exceed the maximum.');const meta={class_id:$('markClass').value,year_id:$('markYear').value,term_id:$('markTerm').value,subject_id:$('markSubject').value,marks_type:$('markType').value,entries};if(!meta.class_id||!meta.year_id||!meta.term_id||!meta.subject_id)return msg('Select year, term, class and subject above before importing');await saveBatch(meta)}
+function renderBatches(){const c=$('subClassFilter').value,y=$('subYearFilter').value,t=$('subTermFilter').value;const arr=cache.batches.filter(b=>(!c||b.class_id===c)&&(!y||b.academic_year_id===y)&&(!t||b.term_id===t));$('batchesTable').innerHTML=arr.map(b=>{const cl=cache.classes.find(x=>x.id===b.class_id),su=cache.subjects.find(x=>x.id===b.subject_id),yr=cache.years.find(x=>x.id===b.academic_year_id),te=cache.terms.find(x=>x.id===b.term_id);return `<tr><td>${new Date(b.created_at).toLocaleDateString()}</td><td>${esc(cl?.name)}</td><td>${esc(su?.name)}</td><td>${esc(yr?.name)} / ${esc(te?.name)}</td><td>${esc(b.marks_type)}</td><td>${b.id.slice(0,8)}</td><td>${statusPill(b.status)}</td><td><button class="green" onclick="approveBatch('${b.id}')">Approve</button> <button class="light" onclick="batchPdf('${b.id}')">PDF</button></td></tr>`}).join('')}
+async function approveBatch(id){const {error}=await sb.from('mark_batches').update({status:'approved'}).eq('id',id);if(error)return throwAlert(error);await loadAll()}
+async function getMarks(studentId,yearId,termNames){const {data,error}=await sb.from('marks').select('*,mark_batches!inner(*,subjects(name),terms(name,academic_year_id),academic_years(name))').eq('student_id',studentId);if(error)throw error;return (data||[]).filter(m=>m.mark_batches.academic_year_id===yearId&&termNames.includes(m.mark_batches.terms?.name))}
+function pdfBase(title){const {jsPDF}=window.jspdf;const doc=new jsPDF();const school=cache.school||{};doc.setDrawColor(20,75,125);doc.setLineWidth(1.2);doc.rect(10,10,190,34);doc.setFontSize(15);doc.setTextColor(18,59,104);doc.text((school.name||'BRIGHT STARS SCHOOL').toUpperCase(),105,19,{align:'center'});doc.setFontSize(9);doc.setTextColor(50);doc.text(school.address||'',105,25,{align:'center'});doc.text(school.phone||'',105,30,{align:'center'});doc.setFontSize(12);doc.setTextColor(18,59,104);doc.text(title,105,39,{align:'center'});return doc}
+function grade(p){if(p>=80)return'A';if(p>=70)return'B';if(p>=60)return'C';if(p>=50)return'S';if(p>=40)return'E';return'F'}
+function gradeComment(g){return({A:'Excellent',B:'Very good',C:'Good',S:'Satisfactory',E:'Needs improvement',F:'Unsatisfactory'})[g]||''}
+async function generateStudentReport(){
+ const sid=$('reportStudent').value,yid=$('reportYear').value,term=$('reportTerm').value;
+ if(!sid||!yid)return msg('Select a student and academic year');
+ const tnames=term==='Term 1'?['Term 1']:term==='Term 2'?['Term 1','Term 2']:['Term 1','Term 2','Term 3'];
+ try{
+  const marks=await getMarks(sid,yid,tnames);
+  const student=cache.students.find(s=>s.id===sid),cl=cache.classes.find(c=>c.id===student.class_id),yr=cache.years.find(y=>y.id===yid);
+  const reportType=$('reportType').value;
+  const doc=pdfBase(reportType.toUpperCase());
+  const school=cache.school||{};
+  // School header / bordered student identity block modeled on the supplied report-card reference.
+  doc.setDrawColor(18,59,104);doc.setLineWidth(1.1);doc.rect(10,10,190,34);
+  doc.setFont('times','bold');doc.setFontSize(12);doc.setTextColor(20,35,50);
+  doc.text('REPUBLIC OF RWANDA',105,17,{align:'center'});
+  doc.text('MINISTRY OF EDUCATION',105,23,{align:'center'});
+  doc.setTextColor(18,59,104);doc.setFontSize(14);doc.text((school.name||'BRIGHT STARS SCHOOL').toUpperCase(),105,30,{align:'center'});
+  doc.setFont('times','normal');doc.setFontSize(8);doc.setTextColor(65);
+  doc.text((school.address||'')+(school.phone?' | '+school.phone:''),105,36,{align:'center',maxWidth:130});
+  if(school.logo_url){
+    try{const img=await fetch(school.logo_url).then(r=>r.blob());const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(img)});doc.addImage(data,'PNG',15,14,20,24)}catch(e){}
+  }
+  doc.setDrawColor(18,59,104);doc.rect(10,46,190,34);
+  doc.setFont('times','bold');doc.setFontSize(12);doc.setTextColor(20);
+  doc.text(reportType==='Midterm report'?'STUDENT MID-TERM ASSESSMENT REPORT CARD':'STUDENT END-OF-TERM ASSESSMENT REPORT CARD',105,54,{align:'center'});
+  doc.setFontSize(9);doc.setFont('times','normal');
+  doc.text(`Student Name: ${student.name}`,15,62);
+  doc.text(`Registration No / Code: ${student.registration_no||'—'}`,112,62);
+  doc.text(`Class: ${cl?.name||'—'}`,15,69);
+  doc.text(`Term / Academic Year: ${term} / ${yr?.name||''}`,112,69);
+  doc.text(`Class Teacher: ${cl?.class_teacher||'—'}`,15,76);
+  doc.text(`Report generated: ${new Date().toLocaleDateString()}`,112,76);
+  // Include only approved submissions. Midterm report shows quizzes, CAT and midterm;
+  // end-of-term report shows exam assessments. Conduct is queried separately.
+  const filtered=marks.filter(m=>{
+    if(m.mark_batches.status!=='approved')return false;
+    const type=String(m.mark_batches.marks_type||'').toLowerCase();
+    return reportType==='Midterm report'?(/quiz|cat|midterm/.test(type)):/exam/.test(type);
+  });
+  const bySubject={};
+  filtered.forEach(m=>{
+    const sub=m.mark_batches.subjects?.name||'Subject';
+    (bySubject[sub]??=[]).push({term:m.mark_batches.terms?.name||'',type:m.mark_batches.marks_type,obt:Number(m.marks_obtained),max:Number(m.maximum_marks)});
+  });
+  const body=[];let total=0,maxTotal=0;
+  Object.keys(bySubject).sort().forEach(sub=>{
+    const list=bySubject[sub];
+    list.forEach((x,i)=>{body.push([i===0?sub:'',x.term,x.type,x.obt,x.max,(x.max?100*x.obt/x.max:0).toFixed(1)+'%',grade(x.max?100*x.obt/x.max:0),gradeComment(grade(x.max?100*x.obt/x.max:0))]);total+=x.obt;maxTotal+=x.max});
+  });
+  const pct=maxTotal?100*total/maxTotal:0,g=grade(pct);
+  doc.autoTable({startY:85,head:[['Course','Term','Assessment','Mark\\nObtained','Max\\nMark','Percentage','Grade','Remarks']],body,foot:[['TOTAL SCORE:','','',total.toFixed(1),maxTotal.toFixed(1),pct.toFixed(1)+'%',g,gradeComment(g)]],theme:'grid',headStyles:{fillColor:[0,0,0],textColor:[255,255,255],font:'times',fontStyle:'bold',halign:'center'},footStyles:{fillColor:[239,243,247],textColor:[20,35,50],fontStyle:'bold'},styles:{font:'times',fontSize:7.5,lineColor:[18,59,104],lineWidth:.25,textColor:[20,30,40],cellPadding:2},columnStyles:{0:{cellWidth:29},1:{cellWidth:17},2:{cellWidth:28},3:{cellWidth:19},4:{cellWidth:16},5:{cellWidth:22},6:{cellWidth:13},7:{cellWidth:36}}});
+  let y=doc.lastAutoTable.finalY+7;
+  doc.setDrawColor(18,59,104);doc.rect(15,y,180,12);doc.setFont('times','bold');doc.setFontSize(8);
+  doc.text(`Overall Percentage: ${pct.toFixed(1)}%`,19,y+7);
+  doc.text(`Overall Grade: ${g} (${gradeComment(g)})`,83,y+7);
+  doc.text(`Class Rank: —`,157,y+7);
+  y+=17;
+  const conduct=await sb.from('conduct_marks').select('*').eq('student_id',sid).eq('academic_year_id',yid).eq('term_name',term).maybeSingle();
+  doc.setFont('times','bold');doc.setFontSize(9);doc.text('CONDUCT / BEHAVIOUR',15,y);
+  doc.setFont('times','normal');doc.text(conduct.data?`Conduct: ${conduct.data.marks}/100   ${conduct.data.comment||''}`:'Conduct: Not entered',15,y+6);
+  y+=14;doc.setDrawColor(18,59,104);doc.rect(15,y,180,20);
+  doc.setFont('times','bold');doc.text('Class Teacher’s Remark:',19,y+6);
+  doc.setFont('times','normal');doc.text(gradeComment(g)+'. Continue working consistently.',19,y+13);
+  y+=29;doc.setFont('times','bold');
+  doc.text(cl?.class_teacher||'Class Teacher',45,y,{align:'center'});
+  doc.text('Head Teacher',155,y,{align:'center'});
+  doc.line(18,y+10,75,y+10);doc.line(125,y+10,182,y+10);
+  doc.text('Class Teacher Signature',46,y+15,{align:'center'});
+  doc.text('Head Teacher Signature',154,y+15,{align:'center'});
+  y+=25;doc.setFont('times','bold');doc.text('JURY DECISION:',15,y);
+  doc.setFont('times','normal');doc.text($('juryDecision').value||'To be determined by the jury',48,y);
+  doc.save(`${student.name.replace(/[^a-z0-9]+/gi,'_')}_${term}_${reportType.replace(/\\s+/g,'_')}.pdf`);
+ }catch(e){throwAlert(e)}
+}
+async function saveConduct(){const p={student_id:$('conductStudent').value,academic_year_id:$('conductYear').value,term_name:$('conductTerm').value,marks:Number($('conductMarks').value),comment:$('conductComment').value};if(!p.student_id||!p.academic_year_id||!Number.isFinite(p.marks))return msg('Complete student, year and conduct marks');const {error}=await sb.from('conduct_marks').upsert(p,{onConflict:'student_id,academic_year_id,term_name'});if(error)return throwAlert(error);msg('Conduct saved separately from lesson marks')}
+async function downloadStudentsPdf(){const doc=pdfBase('STUDENT REGISTER');doc.autoTable({startY:52,head:[['Student name','Class']],body:cache.students.map(s=>[s.name,cache.classes.find(c=>c.id===s.class_id)?.name||'']),theme:'grid',headStyles:{fillColor:[22,105,170]},styles:{lineColor:[22,105,170],lineWidth:.25}});doc.save('students_register.pdf')}
+async function batchPdf(id){const {data,error}=await sb.from('marks').select('*,students(name)').eq('batch_id',id);if(error)return throwAlert(error);const b=cache.batches.find(x=>x.id===id);const doc=pdfBase('MARKS SUBMISSION');doc.autoTable({startY:52,head:[['Student','Marks','Maximum']],body:data.map(x=>[x.students?.name,x.marks_obtained,x.maximum_marks]),theme:'grid',headStyles:{fillColor:[22,105,170]},styles:{lineColor:[22,105,170],lineWidth:.25}});doc.save('marks_submission.pdf')}
+async function performanceData(){const cid=$('performanceClass').value,yid=$('performanceYear').value,term=$('performanceTerm').value;if(!cid||!yid)return msg('Select class and academic year');const ids=cache.students.filter(s=>s.class_id===cid);const result=[];for(const s of ids){const m=await getMarks(s.id,yid,[term]);const approved=m.filter(x=>x.mark_batches.status==='approved');const sum=approved.reduce((a,x)=>a+Number(x.marks_obtained),0),max=approved.reduce((a,x)=>a+Number(x.maximum_marks),0);result.push({name:s.name,score:sum,max,pct:max?sum/max*100:0})}return result.sort((a,b)=>b.pct-a.pct)}
+async function downloadClassPerformance(){const data=await performanceData();if(!Array.isArray(data))return;const doc=pdfBase('CLASS PERFORMANCE LIST');doc.autoTable({startY:52,head:[['Rank','Student','Total','Maximum','Percentage','Grade']],body:data.map((x,i)=>[i+1,x.name,x.score,x.max,x.pct.toFixed(1)+'%',grade(x.pct)]),theme:'grid',headStyles:{fillColor:[22,105,170]},styles:{lineColor:[22,105,170],lineWidth:.25}});doc.save('class_performance.pdf')}
+async function downloadSubjectPerformance(){const data=await performanceData();if(!Array.isArray(data))return;const cid=$('performanceClass').value,yid=$('performanceYear').value,term=$('performanceTerm').value,subs=[];for(const s of cache.subjects){let total=0,max=0;for(const st of cache.students.filter(x=>x.class_id===cid)){const ms=await getMarks(st.id,yid,[term]);ms.filter(m=>m.mark_batches.status==='approved'&&m.mark_batches.subject_id===s.id).forEach(m=>{total+=Number(m.marks_obtained);max+=Number(m.maximum_marks)})}if(max)subs.push([s.name,total,max,(100*total/max).toFixed(1)+'%',grade(100*total/max)])}const doc=pdfBase('SUBJECT PERFORMANCE');doc.autoTable({startY:52,head:[['Subject','Total marks','Maximum','Average','Grade']],body:subs,theme:'grid',headStyles:{fillColor:[22,105,170]},styles:{lineColor:[22,105,170],lineWidth:.25}});doc.save('subject_performance.pdf')}
+boot();
+</script>
+</body></html>
